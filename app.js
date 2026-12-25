@@ -12,7 +12,7 @@ selected=base.filter(r=>allDates||r.d>=start&&r.d<=end)
 let prev=[]
 if(start&&end){let d=add(start,-1-(Date.parse(end)-Date.parse(start))/86400000);prev=base.filter(r=>r.d>=d&&r.d<start)}
 let h=`<div class="top"><div class="title"><h1>${['Своевременность доставки','Накладные','Сравнение периодов','Шаблоны анализа'][pg]}</h1>${demo?'<span class="badge">Демо-данные</span>':''}</div><div class="controls">${pg<2?`<button onclick="dates()">${ico('CalendarDays')}${rangeName(start,end)}${ico('ChevronDown',15)}</button>`:''}${pg<3?btn('SlidersHorizontal','Фильтры'+(f?' · '+f:''),'filterBox()'):''}</div></div>`
-h+='<div class="checks"><button class="text" onclick="summarySwitch()">Открыть сводку 48–51 недель</button></div>'
+h+='<div class="checks"><button class="text" onclick="summarySwitch()">Открыть сводку 1–51 недель</button></div>'
 if(f&&pg<3)h+=`<div class="chips">${Object.values(filters).filter(Boolean).map(x=>'<span>'+esc(x)+'</span>').join('')}<button class="plain" onclick="reset()">Сбросить фильтры ${ico('X',14)}</button></div>`
 if(!demo&&pg<2){let z=stats(selected);h+=`<div class="checks">В расчёте ${num(z.n)} · В срок ${num(z.t)} · Исключено ${num(z.x)} ${selected.some(r=>r.prelim)?' · Предварительные факторы':''}<button class="text" onclick="audit()">Проверка данных ${ico('ChevronRight',15)}</button></div>`}
 if(pg==0)h+=cards(selected,prev)+'<div class="charts">'+timeline(selected)+donut(selected)+'</div><section id="table" class="card"></section>'
