@@ -135,9 +135,10 @@ function overviewDailyCard(){
  return '<section class="card pad ov-daily"><div class="sect"><h2>Динамика по дням</h2><span class="badge">Тюмень</span></div><div id="ov-daily" aria-live="polite">'+(locked?'<p class="ov-note">Дневная детализация защищена паролем.</p><button class="primary" onclick="openDetail()">Открыть детализацию</button>':'<p class="ov-note">Загружаю данные за неделю…</p>')+'</div></section>';
 }
 function overviewDailyRows(w,records){
- const m=w.period.match(/(\d{2})\.(\d{2})\.(\d{4})/);
+ const m=w.period.match(/^(\d{2})\.(\d{2})(?:\.(\d{4}))?\s*[–—-]\s*(\d{2})\.(\d{2})\.(\d{4})$/);
  if(!m)return null;
- const first=m[3]+'-'+m[2]+'-'+m[1], days=Array.from({length:7},(_,i)=>({date:add(first,i),t:0,l:0}));
+ const year=m[3]||String(+m[6]-(+m[2]>+m[5]?1:0));
+ const first=year+'-'+m[2]+'-'+m[1], days=Array.from({length:7},(_,i)=>({date:add(first,i),t:0,l:0}));
  const map=new Map(days.map(d=>[d.date,d]));let t=0,l=0;
  for(const r of records){
   if(r.s!==1&&r.s!==2)continue;
