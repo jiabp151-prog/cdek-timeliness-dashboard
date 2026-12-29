@@ -10,7 +10,7 @@
   document.querySelector('#cancel-button').addEventListener('click',()=>{if(!button.disabled)closeGate()});
   gate.addEventListener('keydown',e=>{if(e.key==='Escape'&&!button.disabled)closeGate()});
   async function get(name){
-    const res=await fetch(name,{cache:'no-store',credentials:'omit'});
+    const res=await fetch(name+'?v=filters20261229',{cache:'no-store',credentials:'omit'});
     if(!res.ok) throw new Error('Файл недоступен');
     return res;
   }

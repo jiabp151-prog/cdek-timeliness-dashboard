@@ -16,17 +16,17 @@ body.locked{background:#f3f6f7;min-height:100vh;display:grid;place-items:center;
 #gate:not([hidden]){position:fixed;inset:0;z-index:2000;display:grid;place-items:center;width:100%;max-width:none;background:#142b36aa;overflow:auto}#gate .gate-card{width:min(100%,420px);box-sizing:border-box}.gate-card .gate-cancel{background:#e8eef0;color:#233c34;margin-top:8px}
 
 /* Reference-inspired authentication surfaces. */
-body.locked{background:#dfdfdd}
+body.locked{background:#e8e8e6}
 #gate:not([hidden]){background:#4d514888;backdrop-filter:blur(6px)}
-#gate .gate-card { background:#dfdfdd;color:#282b25;border:1px solid #ededeb;border-radius:34px;box-shadow:12px 12px 26px #a0a29b85,-10px -10px 24px #ffffffb3,inset 1px 1px 3px #ffffffb3; }
+#gate .gate-card { background:#e8e8e6;color:#282b25;border:1px solid #ededeb;border-radius:34px;box-shadow:12px 12px 26px #a0a29b85,-10px -10px 24px #ffffffb3,inset 1px 1px 3px #ffffffb3; }
 .gate-brand { color:#41483c; }
 .gate-card h1 { color:#242622; }
 .gate-card p,.gate-card small { color:#4d5049; }
-.gate-card input { background:#d5d6d3;border:1px solid #c5c6c2;border-radius:999px;box-shadow:inset 6px 6px 12px #a5a6a188,inset -6px -6px 12px #ffffffc0; }
+.gate-card input { background:#dedfdc;border:1px solid #c5c6c2;border-radius:999px;box-shadow:inset 6px 6px 12px #a5a6a188,inset -6px -6px 12px #ffffffc0; }
 .gate-card button { background:#383c36;border-radius:999px;box-shadow:5px 6px 11px #a0a39b85; }
 .gate-card button:hover:not(:disabled) { background:#252923; }
-.gate-card .gate-cancel { color:#30332d;background:#dfdfdd;border:1px solid #cccdc8;box-shadow:var(--control); }
-.gate-card .gate-cancel:hover { background:#e7e7e5; }
-.lock-control { background:#dfdfdd;color:#343a31;border:1px solid #cccdc8;border-radius:999px;box-shadow:var(--shadow);font-weight:650; }
-.lock-control:hover { background:#e7e7e5; }
+.gate-card .gate-cancel { color:#30332d;background:#e8e8e6;border:1px solid #d5d6d1;box-shadow:var(--control); }
+.gate-card .gate-cancel:hover { background:#efefed; }
+.lock-control { background:#e8e8e6;color:#343a31;border:1px solid #d5d6d1;border-radius:999px;box-shadow:var(--shadow);font-weight:650; }
+.lock-control:hover { background:#efefed; }
 @media(max-width:600px){ #gate .gate-card { padding:24px; } .lock-control { font-size:12px; bottom:10px;right:10px; } }
