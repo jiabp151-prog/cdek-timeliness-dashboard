@@ -127,3 +127,42 @@ label.file { background:#dee2db; box-shadow:var(--inset); }
 }
 @media (prefers-reduced-motion: reduce) { *,*::before,*::after { transition:none!important; } }
 @media (forced-colors: active) { .card,button,select,input,.search { border:1px solid CanvasText; box-shadow:none; } nav button.current { border:2px solid Highlight; } }
+
+/* Outgoing overview — incoming layout, existing light-neumorphic surfaces. */
+.ov-dashboard .ov-kpis .kt { min-height:20px; font-size:14px; }
+.ov-dashboard .ov-kpis .value { font-size:clamp(29px,3vw,41px); margin:12px 0 8px; }
+.ov-dashboard .ov-green { color:#008643; }
+.ov-dashboard .ov-kpis .change { white-space:normal; flex-wrap:wrap; line-height:1.45; }
+.ov-dashboard .ov-charts { grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); align-items:stretch; }
+.ov-dashboard .ov-space,.ov-dashboard .ov-charts+.card+.card { margin-top:20px; }
+.ov-dashboard .ov-note { color:#52554f; font-size:13px; line-height:1.5; margin:9px 0; }
+.ov-dashboard .ov-days { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:8px; align-items:end; min-height:205px; padding-top:10px; }
+.ov-dashboard .ov-day { display:flex; flex-direction:column; align-items:center; gap:7px; min-width:0; font-variant-numeric:tabular-nums; }
+.ov-dashboard .ov-day b { white-space:nowrap; font-size:13px; }
+.ov-dashboard .ov-day small { font-size:12px; color:#545750; white-space:nowrap; }
+.ov-dashboard .ov-daybar { display:flex; flex-direction:column; justify-content:flex-end; overflow:hidden; width:85%; max-width:52px; height:140px; border-radius:8px; background:#d8dbd5; box-shadow:var(--inset); }
+.ov-dashboard .ov-daybar i { display:block; width:100%; border-radius:7px; background:#168f51; }
+.ov-dashboard .ov-daybar i.ov-latebar { background:#bd5949; }
+.ov-dashboard .ov-ringarea { display:flex; gap:18px; align-items:center; padding-top:18px; margin-bottom:16px; }
+.ov-dashboard .ov-ring { display:grid; place-items:center; width:142px; aspect-ratio:1; border-radius:50%; flex:none; }
+.ov-dashboard .ov-ringinner { display:flex; flex-direction:column; align-items:center; justify-content:center; width:76%; height:76%; background:var(--surface-hi); border-radius:50%; box-shadow:var(--inset); font-size:12px; }
+.ov-dashboard .ov-ringinner strong { font-size:25px; letter-spacing:-.04em; }
+.ov-dashboard .ov-ringarea .key button { min-height:36px; text-align:left; font-size:13px; gap:7px; }
+.ov-dashboard .ov-ringarea .key b { margin-left:auto; }
+.ov-dashboard .ov-annual { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin:14px 0 18px; }
+.ov-dashboard .ov-annual>div { display:grid; gap:6px; border-right:1px solid var(--edge); padding:4px 12px; }
+.ov-dashboard .ov-annual>div:last-child { border:0; }
+.ov-dashboard .ov-annual strong { font-size:clamp(24px,2.4vw,36px); letter-spacing:-.04em; }
+.ov-dashboard .ov-annual span { color:#52554f; font-size:13px; }
+.ov-dashboard .ov-yearbars { display:flex; gap:3px; overflow-x:auto; min-height:145px; padding:8px 0; }
+.ov-dashboard .ov-yearbars button { display:flex; flex-direction:column; justify-content:flex-end; flex:1; min-width:17px; max-width:36px; height:130px; gap:4px; background:#d9dfd6; border:0; border-bottom:2px solid transparent; border-radius:5px; box-shadow:none; padding:2px; }
+.ov-dashboard .ov-yearbars button i { background:#71ac82; display:block; width:100%; border-radius:3px; min-height:1px; }
+.ov-dashboard .ov-yearbars button.pick { border-color:#008643; outline:1px solid #008643; outline-offset:-1px; }
+.ov-dashboard .ov-yearbars button.pick i { background:#008643; }
+.ov-dashboard .ov-yearbars small { color:#46584a; font-size:10px; }
+.ov-dashboard .ov-selected { background:#d5e0d2; font-weight:650; }
+.ov-dashboard .summary-table .meter { min-width:106px; }
+.ov-dashboard .summary-table th,.ov-dashboard .summary-table td { padding-inline:12px; }
+@media(max-width:1050px){.ov-dashboard .ov-charts{grid-template-columns:1fr}}
+@media(max-width:650px){.ov-dashboard .ov-annual{grid-template-columns:1fr}.ov-dashboard .ov-annual>div{border-right:0;border-bottom:1px solid var(--edge);padding:10px}.ov-dashboard .ov-yearbars button{min-width:21px}.ov-dashboard .ov-days{gap:4px;min-height:172px}.ov-dashboard .ov-daybar{height:105px}.ov-dashboard .ov-day b,.ov-dashboard .ov-day small{font-size:10px}.ov-dashboard .ov-ring{width:110px}.ov-dashboard .ov-ringarea{gap:12px}.ov-dashboard .ov-ringarea .key button{font-size:12px}.ov-dashboard .ov-kpis .kt{font-size:12px}}
+@media(max-width:360px){.ov-dashboard .ov-days{overflow-x:auto;grid-template-columns:repeat(7,minmax(38px,1fr))}.ov-dashboard .ov-ringarea{flex-direction:column;align-items:stretch}.ov-dashboard .ov-ring{align-self:center}}
