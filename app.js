@@ -1,8 +1,8 @@
-let cfg={city:'Тюмень',office:'TYUM40',goal:95,flow:'',byDates:false},data={rows:[],logs:[]},demo=true,pg=0,unit=0,dim=0,page=0,sortBy='l',asc=false,filters={},start='2026-12-21',end='2026-12-27',allDates=false,selected=[],groups=[],list=[],search='',state='',subset=null,cp=1,pair=[],saved=null
+let cfg={city:'Тюмень',office:'TYUM40',goal:95,flow:'',byDates:false},data={rows:[],logs:[]},demo=true,pg=0,unit=0,dim=0,page=0,sortBy='l',asc=false,filters={},start='2026-12-21',end='2026-12-27',allDates=false,selected=[],groups=[],list=[],search='',state='',registryReason='',subset=null,cp=1,pair=[],saved=null
 const titles=['Обзор','Накладные','Сравнение','Шаблоны'],dimensions=['Направления','Подразделения','Периоды'],selectors={flow:r=>r.flow,route,unit:r=>r.unit,factor:r=>r.factor},names={flow:'Поток',route:'Направление',unit:'Подразделение',factor:'Причина или этап'}
 $('#actions').innerHTML=btn('Download','Экспорт в Excel','download()','export')+btn('Upload','Загрузить данные','upload()','primary')
-function go(i){pg=i;page=0;search=state='';subset=null;render();scrollTo(0,0)}
-function reset(){filters={};subset=null;state=search='';page=0;render()}
+function go(i){pg=i;page=0;search=state=registryReason='';subset=null;render();scrollTo(0,0)}
+function reset(){filters={};subset=null;state=search=registryReason='';page=0;render()}
 function filtered(){return data.rows.filter(r=>Object.entries(filters).every(([k,v])=>!v||selectors[k](r)==v))}
 function render(){
 if(published)return renderPublished();
@@ -16,12 +16,12 @@ h+='<div class="checks"><button class="text" onclick="summarySwitch()">Откр�
 if(f&&pg<3)h+=`<div class="chips">${Object.values(filters).filter(Boolean).map(x=>'<span>'+esc(x)+'</span>').join('')}<button class="plain" onclick="reset()">Сбросить фильтры ${ico('X',14)}</button></div>`
 if(!demo&&pg<2){let z=stats(selected);h+=`<div class="checks">В расчёте ${num(z.n)} · В срок ${num(z.t)} · Исключено ${num(z.x)} ${selected.some(r=>r.prelim)?' · Предварительные факторы':''}<button class="text" onclick="audit()">Проверка данных ${ico('ChevronRight',15)}</button></div>`}
 if(pg==0)h+=cards(selected,prev)+'<div class="charts">'+timeline(selected)+donut(selected)+'</div><section id="table" class="card"></section>'
-if(pg==1)h+=`<section class="card"><div class="toolbar"><label class="search">${ico('Search')}<input id="q" placeholder="Поиск по номеру или городу" value="${esc(search)}" oninput="search=this.value;page=0;register()"></label><select aria-label="Статус" onchange="state=this.value;page=0;register()"><option value="">Все статусы</option>${['Исключены','В срок','Просрочены'].map((x,i)=>`<option value="${i}" ${state===String(i)?'selected':''}>${x}</option>`).join('')}</select>${subset?btn('X',esc(subset.key),'subset=null;page=0;render()'):''}</div><div id="reg"></div></section>`
+if(pg==1)h+=`<section class="card"><div class="toolbar"><label class="search">${ico('Search')}<input id="q" placeholder="Поиск по номеру или городу" value="${esc(search)}" oninput="search=this.value;page=0;register()"></label><select aria-label="Статус" onchange="state=this.value;page=0;register()"><option value="">Все статусы</option>${['Исключены','В срок','Просрочены'].map((x,i)=>`<option value="${i}" ${state===String(i)?'selected':''}>${x}</option>`).join('')}</select>${registryReasonControl()}${subset?btn('X',esc(subset.key),'subset=null;page=0;render()'):''}</div><div id="reg"></div></section>`
 if(pg==2)h+=compare(base)
 if(pg==3)h+=templates()
 $('#app').innerHTML=h
 if(pg==0)table()
-if(pg==1)register()
+if(pg==1){refreshRegistryReasons();register()}
 }
 function pages(n,k,call){let last=Math.max(0,Math.ceil(n/k)-1);return `<div class="pages">${num(page*k+1)}–${num(Math.min(n,(page+1)*k))} из ${num(n)} <button aria-label="Назад" ${!page?'disabled':''} onclick="page--;${call}()">${ico('ChevronLeft')}</button><button aria-label="Далее" ${page>=last?'disabled':''} onclick="page++;${call}()">${ico('ChevronRight')}</button></div>`}
 function table(){
@@ -30,8 +30,19 @@ let h=`<div class="toolbar"><h2>Детализация</h2>${seg(dimensions,dim,
 $('#table').innerHTML=h+(!g.length?empty():`<div class="scroll"><table><thead><tr>${[['key',['Направление','Подразделение',['Дата','Начало недели','Начало месяца'][unit]][dim]],['n','В расчёте'],['t','В срок'],['l','Просрочено'],['k','Своевременность']].map(([k,t])=>`<th><button onclick="asc=sortBy=='${k}'?!asc:false;sortBy='${k}';page=0;table()">${t} ${sortBy==k?asc?'↑':'↓':ico('ArrowDownUp',13)}</button></th>`).join('')}<th></th></tr></thead><tbody>${g.slice(8*page,8*page+8).map((o,j)=>{
 let i=flows.indexOf(o.v[0].flow),date=dim==2&&o.key!='Без даты',t=date?dt(o.key):esc(o.key)
 return `<tr onclick="drill(groups[${8*page+j}])"><td><div class="rowLabel"><i style="--tone:${colors[dim?0:i+1]}">${ico(dim==2?'CalendarDays':dim?'Building2':i==0?'ArrowDownLeft':'ArrowUpRight',17)}</i>${t.replace(' → ',' '+ico('ArrowRight',15)+' ')}</div></td><td>${num(o.n)}</td><td>${num(o.t)}</td><td class="red">${num(o.l)}</td><td><div class="meter"><div><i style="width:${o.k||0}%"></i></div>${pct(o.k)}</div></td><td>${ico('ChevronRight',16)}</td></tr>`}).join('')}</tbody></table></div>${pages(g.length,8,'table')}`)}
-function drill(g){closeBox();pg=1;state=search='';page=0;subset={key:g.key,ids:new Set(g.v.map(x=>x.id))};render();scrollTo(0,0)}
-function register(){list=selected.filter(r=>(!subset||subset.ids.has(r.id))&&(state===''||String(r.s)==state)&&(!search||norm(r.id+' '+route(r)+' '+r.why).includes(norm(search))))
+function drill(g){closeBox();pg=1;state=search=registryReason='';page=0;subset={key:g.key,ids:new Set(g.v.map(x=>x.id))};render();scrollTo(0,0)}
+// Values come only from the loaded registry; no reason data is fetched while locked.
+function registryReasonKey(r){return String(r.why??'').trim()||'Без указанной причины'}
+function registryReasonControl(){return '<label style="min-width:0;max-width:100%">Причина<select id="registry-reason" aria-label="Причина" style="min-width:0;max-width:min(100%,360px)" disabled onchange="setRegistryReason(this.value)"><option value="">Все причины</option></select></label>'}
+function refreshRegistryReasons(){
+ const control=$('#registry-reason');if(!control)return;
+ const values=[...new Set(selected.filter(r=>!subset||subset.ids.has(r.id)).map(registryReasonKey))].sort((a,b)=>a.localeCompare(b,'ru'));
+ if(registryReason&&!values.includes(registryReason))registryReason='';
+ control.innerHTML='<option value="">Все причины</option>'+values.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join('');
+ control.value=registryReason;control.disabled=!values.length;
+}
+function setRegistryReason(value){registryReason=value;page=0;register()}
+function register(){list=selected.filter(r=>(!subset||subset.ids.has(r.id))&&(state===''||String(r.s)==state)&&(!registryReason||registryReasonKey(r)===registryReason)&&(!search||norm(r.id+' '+route(r)+' '+r.why).includes(norm(search))))
 $('#reg').innerHTML=!list.length?empty():`<div class="scroll"><table><thead><tr>${['Накладная','Дата','Направление','Офис','Статус','Фактор или причина',''].map(x=>'<th>'+x+'</th>').join('')}</tr></thead><tbody>${list.slice(page*18,page*18+18).map((r,i)=>`<tr onclick="detail(${page*18+i})"><td class="link">${esc(r.id)}</td><td>${dt(r.d)}</td><td>${esc(route(r))}</td><td>${esc(r.unit)}</td><td><span class="pill ${['','good','bad'][r.s]}">${['Исключена','В срок','Просрочена'][r.s]}</span></td><td class="limit">${esc(r.factor||r.why||'—')}</td><td>${ico('ChevronRight')}</td></tr>`).join('')}</tbody></table></div>${pages(list.length,18,'register')}`}
 function pairs(a){return '<div class="pairs">'+a.filter(x=>x[1]!==undefined&&x[1]!=='').map(([k,v])=>`<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')+'</div>'}
 function detail(i){let r=list[i]

@@ -73,7 +73,7 @@ function summaryRegistry(stageIndex,cityIndex){
 }
 function summaryRegistryControls(){
  let filter=publishedFilter;
- let h='<section class="card"><div class="toolbar summary-register"><label>Период<select aria-label="Неделя накладных" onchange="publishedRegistryWeek=+this.value;publishedFilter=null;page=0;render()"><option value="0" '+(!publishedRegistryWeek?'selected':'')+'>Все недели 1–52</option>'+publishedWeeks.map(w=>'<option value="'+w.week+'" '+(publishedRegistryWeek===w.week?'selected':'')+'>'+esc(summaryLabel(w))+'</option>').join('')+'</select></label><label class="search">'+ico('Search')+'<input id="q" placeholder="Поиск по номеру или городу" value="'+esc(search)+'" oninput="search=this.value;page=0;if(!publishedFetching)register()"></label><label>Статус<select aria-label="Статус" onchange="state=this.value;page=0;if(!publishedFetching)register()"><option value="">Все статусы</option>'+['Исключены','В срок','Просрочены'].map((x,i)=>'<option value="'+i+'" '+(state===String(i)?'selected':'')+'>'+x+'</option>').join('')+'</select></label>';
+ let h='<section class="card"><div class="toolbar summary-register"><label>Период<select aria-label="Неделя накладных" onchange="publishedRegistryWeek=+this.value;publishedFilter=null;registryReason=String();page=0;render()"><option value="0" '+(!publishedRegistryWeek?'selected':'')+'>Все недели 1–52</option>'+publishedWeeks.map(w=>'<option value="'+w.week+'" '+(publishedRegistryWeek===w.week?'selected':'')+'>'+esc(summaryLabel(w))+'</option>').join('')+'</select></label><label class="search">'+ico('Search')+'<input id="q" placeholder="Поиск по номеру или городу" value="'+esc(search)+'" oninput="search=this.value;page=0;if(!publishedFetching)register()"></label><label>Статус<select aria-label="Статус" onchange="state=this.value;page=0;if(!publishedFetching)register()"><option value="">Все статусы</option>'+['Исключены','В срок','Просрочены'].map((x,i)=>'<option value="'+i+'" '+(state===String(i)?'selected':'')+'>'+x+'</option>').join('')+'</select></label>'+registryReasonControl();
  if(filter)h+='<div class="chip">'+btn('X',esc(filter.city|| (filter.other?'Остальные города':filter.stage||'Все просрочки')),'publishedFilter=null;page=0;render()')+'</div>';
  h+='</div>'+((publishedRegistryWeek===0||summaryWeek(publishedRegistryWeek)?.registryScope==='late')?'<p class="summary-muted registry-coverage">За недели 1–47 доступен полный реестр просрочек; своевременные и исключённые накладные не выгружались. KPI берётся из сводки Superset. За 48–52 доступны все статусы.</p>':'')+'<div id="reg">'+empty('Загружаю накладные…')+'</div></section>';
  return h;
@@ -100,7 +100,7 @@ async function loadPublishedRegistry(){
   publishedFetching=false;
   const f=publishedFilter;
   selected=records.filter(r=>!f||(!f.late||r.s===2)&&(!f.stage||r.factor===f.stage)&&(!f.city||r.b===f.city)&&(!f.other||!f.other.includes(r.b)));
-  register();
+  refreshRegistryReasons();register();
  }catch(e){if(request===publishedRequest&&pg===1&&published){publishedFetching=false;let r=$('#reg');if(r)r.innerHTML=empty('Не удалось загрузить накладные. Обновите страницу.');toast(e.message)}}
 }
 function detailCard(title){return '<section class="card pad"><div class="sect"><h2>'+esc(title)+'</h2><span class="badge">Закрыто</span></div><p>Для просмотра деталей необходим пароль.</p><button class="primary" onclick="openDetail()">Открыть детализацию</button></section>'}
