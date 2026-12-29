@@ -166,3 +166,17 @@ label.file { background:#dee2db; box-shadow:var(--inset); }
 @media(max-width:1050px){.ov-dashboard .ov-charts{grid-template-columns:1fr}}
 @media(max-width:650px){.ov-dashboard .ov-annual{grid-template-columns:1fr}.ov-dashboard .ov-annual>div{border-right:0;border-bottom:1px solid var(--edge);padding:10px}.ov-dashboard .ov-yearbars button{min-width:21px}.ov-dashboard .ov-days{gap:4px;min-height:172px}.ov-dashboard .ov-daybar{height:105px}.ov-dashboard .ov-day b,.ov-dashboard .ov-day small{font-size:10px}.ov-dashboard .ov-ring{width:110px}.ov-dashboard .ov-ringarea{gap:12px}.ov-dashboard .ov-ringarea .key button{font-size:12px}.ov-dashboard .ov-kpis .kt{font-size:12px}}
 @media(max-width:360px){.ov-dashboard .ov-days{overflow-x:auto;grid-template-columns:repeat(7,minmax(38px,1fr))}.ov-dashboard .ov-ringarea{flex-direction:column;align-items:stretch}.ov-dashboard .ov-ring{align-self:center}}
+
+/* Year KPI next to title and permanently visible labels on every weekly bar. */
+.ov-year-kpi { display:inline-flex; align-items:center; gap:7px; color:#008643; background:#e2eee0; border:1px solid #cadcc8; border-radius:999px; padding:7px 12px; white-space:nowrap; box-shadow:var(--inset); }
+.ov-year-kpi strong { font-size:clamp(20px,2vw,27px); font-weight:740; letter-spacing:-.03em; line-height:1; }
+.ov-year-kpi span { font-size:12px; font-weight:650; color:#3e5b40; }
+.ov-dashboard .ov-yearbars { gap:2px; min-height:200px; padding:8px 0; }
+.ov-dashboard .ov-yearbars button { display:grid; grid-template-rows:50px 126px 16px; gap:4px; height:204px; min-width:19px; max-width:36px; align-items:end; justify-items:center; justify-content:stretch; background:transparent; padding:2px 1px; border-radius:6px; border-bottom:2px solid transparent; }
+.ov-dashboard .ov-week-value { writing-mode:vertical-rl; transform:rotate(180deg); font-variant-numeric:tabular-nums; color:#37463b; font-size:12px; line-height:1; font-weight:650; white-space:nowrap; align-self:end; }
+.ov-dashboard .ov-weektrack { display:flex; flex-direction:column; justify-content:flex-end; background:#d9dfd6; border-radius:4px; width:100%; height:126px; overflow:hidden; }
+.ov-dashboard .ov-yearbars button .ov-weektrack i { min-height:0; border-radius:4px; }
+.ov-dashboard .ov-yearbars button.pick .ov-week-value { color:#008643; font-weight:780; }
+.ov-dashboard .ov-yearbars button.pick { background:#e3ebe1; }
+.ov-dashboard .ov-yearbars small { font-size:11px; line-height:1.1; align-self:center; font-variant-numeric:tabular-nums; }
+@media(max-width:650px){.ov-year-kpi{padding:6px 10px}.ov-year-kpi strong{font-size:23px}.ov-dashboard .ov-yearbars button{min-width:24px}}

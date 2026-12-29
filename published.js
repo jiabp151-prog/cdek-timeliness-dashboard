@@ -107,7 +107,7 @@ function detailCard(title){return '<section class="card pad"><div class="sect"><
 function renderPublished(){
  summaryNav();
  const w=summaryWeek(publishedWeek);
- let h='<div class="top"><div class="title"><h1>'+['Исходящая своевременность','Накладные','Сравнение периодов','Шаблоны анализа'][pg]+'</h1><span class="badge summary-badge">Фактические данные · 2026</span></div><div class="controls">'+(pg===0?summaryWeekSelect():'')+(data.rows.length?btn('FileText','Локальные данные','summarySwitch()'):'')+'</div></div>';
+ let h='<div class="top"><div class="title"><h1>'+['Исходящая своевременность','Накладные','Сравнение периодов','Шаблоны анализа'][pg]+'</h1>'+ (pg===0?overviewYearBadge():'') +'<span class="badge summary-badge">Фактические данные · 2026</span></div><div class="controls">'+(pg===0?summaryWeekSelect():'')+(data.rows.length?btn('FileText','Локальные данные','summarySwitch()'):'')+'</div></div>';
  h+='<div class="checks summary-checks"><span>Тюмень · 1–52 недели · 29.12.2025–27.12.2026 · общий обзор открыт · детализация по паролю</span></div>';
  if(pg===0)h+=overviewPublished(w)+(detailUnlocked()&&w.registryScope==='late'?'<section class="card pad summary-muted"><b>Исторические недели 1–47.</b> KPI и 66 011 просрочек сверены по Superset 124. Исторический охват: 476 — 64 780 заказов, 164 — 66 009, 114 — 15 749 заказов из выборки несвоевременного прихода на ПФО. Причина до якоря указана только при документированном отклонении; потери ПВЗ требуют проверки графика. Реестр содержит только просроченные накладные.</section>':'');
  if(pg===1)h+=(detailUnlocked()?summaryRegistryControls():detailCard('Реестр накладных'));
@@ -148,24 +148,43 @@ function overviewDailyRows(w,records){
  if(l!==w.l||t!==w.t&&!(w.registryScope==='late'&&t===0))return null;
  return {days,full:w.registryScope!=='late'};
 }
+function overviewDailyAggregate(w){
+ if(!Array.isArray(w.daily)||w.daily.length!==7)return null;
+ const period=overviewDailyRows({...w,t:0,l:0,registryScope:'late'},[]);
+ if(!period)return null;
+ let t=0,l=0;
+ const days=w.daily.map((r,i)=>{
+  if(!Array.isArray(r)||r.length!==3||r[0]!==period.days[i].date||!Number.isSafeInteger(r[1])||!Number.isSafeInteger(r[2])||r[1]<0||r[2]<0)return null;
+  t+=r[1];l+=r[2];return {date:r[0],t:r[1],l:r[2]};
+ });
+ return days.every(Boolean)&&t===w.t&&l===w.l?{days,full:true}:null;
+}
 function overviewDailyChart(w,records){
- const a=overviewDailyRows(w,records);
+ const a=overviewDailyAggregate(w)||overviewDailyRows(w,records);
  if(!a)return '<p class="ov-note">Дневные данные не совпадают с недельной сводкой; график не показан.</p>';
  const max=Math.max(1,...a.days.map(d=>d.l));
  return '<p class="ov-note">'+(a.full?'Своевременность по дате итогового статуса':'Просрочки по дате итогового статуса · за эту неделю нет дневной базы KPI')+'</p><div class="ov-days">'+a.days.map(d=>{
   const label=d.date.slice(8)+'.'+d.date.slice(5,7), height=a.full?(d.t+d.l?100*d.t/(d.t+d.l):0):100*d.l/max;
   return '<div class="ov-day" title="'+esc(d.date+': '+(a.full?num(d.t)+' в срок, ':'')+num(d.l)+' просрочено')+'"><b>'+(a.full?summaryPct(d.t,d.t+d.l):num(d.l))+'</b><div class="ov-daybar"><i class="'+(a.full?'':'ov-latebar')+'" style="height:'+height.toFixed(2)+'%"></i></div><small>'+label+'</small>'+(a.full?'<small>'+num(d.l)+' проср.</small>':'')+'</div>';
- }).join('')+'</div>';
+ }).join('')+'</div>'+(a.full&&w.daily_source?'<p class="ov-note">'+esc(w.daily_source)+'</p>':'');
 }
 async function overviewLoadDaily(w){
  if(!overviewAccess())return;
  const el=$('#ov-daily');if(!el)return;
- try{const rows=await publishedOrders(w.week);if($('#ov-daily')===el&&pg===0&&publishedWeek===w.week&&overviewAccess())el.innerHTML=overviewDailyChart(w,rows)}
+ try{const rows=overviewDailyAggregate(w)?[]:await publishedOrders(w.week);if($('#ov-daily')===el&&pg===0&&publishedWeek===w.week&&overviewAccess())el.innerHTML=overviewDailyChart(w,rows)}
  catch(e){if($('#ov-daily')===el)el.innerHTML='<p class="ov-note">Не удалось загрузить дневные данные. <button class="text" onclick="overviewLoadDaily(summaryWeek(publishedWeek))">Повторить</button></p>'}
 }
+function overviewYearTotals(){
+ const b=publishedWeeks.reduce((s,w)=>s+w.n,0), t=publishedWeeks.reduce((s,w)=>s+w.t,0);
+ return {b,t,l:b-t};
+}
+function overviewYearBadge(){
+ const {b,t}=overviewYearTotals();
+ return '<span class="ov-year-kpi" aria-label="Общая исходящая своевременность за 2026 год: '+summaryPct(t,b)+'"><strong>'+summaryPct(t,b)+'</strong><span>за 2026 год</span></span>';
+}
 function overviewAnnual(){
- const b=publishedWeeks.reduce((s,w)=>s+w.n,0), t=publishedWeeks.reduce((s,w)=>s+w.t,0), l=b-t;
- return '<section class="card pad ov-space"><div class="sect"><h2>С начала 2026 года</h2><span class="badge">'+publishedWeeks.length+' завершённых недель</span></div><div class="ov-annual"><div><strong class="ov-green">'+summaryPct(t,b)+'</strong><span>Взвешенная своевременность</span></div><div><strong>'+num(b)+'</strong><span>В расчёте KPI</span></div><div><strong class="red">'+num(l)+'</strong><span>Просрочено</span></div></div><div class="ov-yearbars" aria-label="Своевременность по неделям">'+publishedWeeks.map(w=>'<button type="button" class="'+(w.week===publishedWeek?'pick':'')+'" aria-pressed="'+(w.week===publishedWeek)+'" title="'+esc(summaryLabel(w)+': '+summaryPct(w.t,w.n))+'" aria-label="'+esc(summaryLabel(w)+': '+summaryPct(w.t,w.n))+'" onclick="summarySetWeek('+w.week+')"><i style="height:'+(w.n?100*w.t/w.n:0).toFixed(2)+'%"></i><small>'+w.week+'</small></button>').join('')+'</div><p class="ov-note">Нажмите на неделю для перехода к отчёту.</p></section>';
+ const {b,t,l}=overviewYearTotals();
+ return '<section class="card pad ov-space"><div class="sect"><h2>С начала 2026 года</h2><span class="badge">'+publishedWeeks.length+' завершённых недель</span></div><div class="ov-annual"><div><strong class="ov-green">'+summaryPct(t,b)+'</strong><span>Взвешенная своевременность</span></div><div><strong>'+num(b)+'</strong><span>В расчёте KPI</span></div><div><strong class="red">'+num(l)+'</strong><span>Просрочено</span></div></div><div class="ov-yearbars" aria-label="Своевременность по неделям">'+publishedWeeks.map(w=>'<button type="button" class="'+(w.week===publishedWeek?'pick':'')+'" aria-pressed="'+(w.week===publishedWeek)+'" title="'+esc(summaryLabel(w)+': '+summaryPct(w.t,w.n))+'" aria-label="'+esc(summaryLabel(w)+': '+summaryPct(w.t,w.n))+'" onclick="summarySetWeek('+w.week+')"><span class="ov-week-value" aria-hidden="true">'+summaryPct(w.t,w.n)+'</span><span class="ov-weektrack" aria-hidden="true"><i style="height:'+(w.n?100*w.t/w.n:0).toFixed(2)+'%"></i></span><small>'+w.week+'</small></button>').join('')+'</div><p class="ov-note">Нажмите на неделю для перехода к отчёту.</p></section>';
 }
 function overviewWeekTable(){
  return '<section class="card ov-space"><div class="toolbar"><div><h2>Сравнение недель</h2><p class="summary-muted">Выберите неделю для просмотра её показателей.</p></div></div><div class="scroll"><table><thead><tr><th>Неделя</th><th>Период</th><th>В расчёте KPI</th><th>Своевременность</th><th>Просрочки</th></tr></thead><tbody>'+publishedWeeks.map(w=>'<tr class="'+(w.week===publishedWeek?'ov-selected':'')+'" onclick="summarySetWeek('+w.week+')"><td><button class="summary-city" onclick="event.stopPropagation();summarySetWeek('+w.week+')" aria-label="'+esc(summaryLabel(w))+'">'+w.week+'</button></td><td>'+esc(w.period)+'</td><td>'+num(w.n)+'</td><td>'+summaryPct(w.t,w.n)+'</td><td class="red">'+num(w.l)+'</td></tr>').join('')+'</tbody></table></div></section>';
@@ -179,9 +198,13 @@ function overviewBreakdown(w){
  let offset=0;const grad=w.stages.map((n,i)=>{const a=offset;offset+=w.l?100*n/w.l:0;return overviewColors[i]+' '+a+'% '+offset+'%'}).join(',');
  return '<section class="card pad ov-structure"><div class="sect"><h2>Структура просрочек</h2><button class="plain" aria-label="Методика" onclick="help()">'+ico('Info')+'</button></div><div class="ov-ringarea"><div class="ov-ring" style="background:'+(w.l?'conic-gradient('+grad+')':'var(--edge)')+'"><div class="ov-ringinner"><strong>'+num(w.l)+'</strong><span>просрочек</span></div></div><div class="key">'+w.stages.map((n,i)=>'<button onclick="summaryStageDetail('+i+')" title="'+esc(summaryPct(n,w.l)+' всех просрочек')+'">'+dot(overviewColors[i])+'<span>'+summaryStageLabels[i]+'</span><b>'+num(n)+'</b></button>').join('')+'</div></div><p class="ov-note">Нажмите на этап, чтобы открыть соответствующие накладные.</p><button class="more" onclick="summaryFactors()">Факторный анализ</button></section>';
 }
+function overviewWeekDelta(d){
+ const sign=d>0?'+':'';
+ return '<b class="delta '+(d>=0?'good':'bad')+'">'+ico(d>0?'TrendingUp':d<0?'TrendingDown':'Minus',15)+sign+d.toFixed(2).replace('.',',')+' п.п.</b>';
+}
 function overviewKpis(w){
  const prev=summaryWeek(w.week-1);
- const items=[['Своевременность',summaryPct(w.t,w.n),prev?delta(100*w.t/w.n-100*prev.t/prev.n)+' к пред. неделе':'От общего числа в KPI','ov-green'],['Просрочено',num(w.l),summaryShare(w.l,w.n)+' потерь','red'],['В расчёте KPI',num(w.n),num(w.t)+' своевременно',''],['Всего заказов',num(w.n+w.x),num(w.x)+' вне расчёта','']];
+ const items=[['Своевременность',summaryPct(w.t,w.n),prev?overviewWeekDelta(100*w.t/w.n-100*prev.t/prev.n)+' к пред. неделе':'От общего числа в KPI','ov-green'],['Просрочено',num(w.l),summaryShare(w.l,w.n)+' потерь','red'],['В расчёте KPI',num(w.n),num(w.t)+' своевременно',''],['Всего заказов',num(w.n+w.x),num(w.x)+' вне расчёта','']];
  return '<div class="cards ov-kpis">'+items.map(([label,value,note,c])=>'<article class="card kpi"><div class="kt">'+label+'</div><div class="value '+c+'">'+value+'</div><div class="change">'+note+'</div></article>').join('')+'</div>';
 }
 function overviewPublished(w){
