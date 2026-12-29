@@ -15,18 +15,18 @@ body.locked{background:#f3f6f7;min-height:100vh;display:grid;place-items:center;
 
 #gate:not([hidden]){position:fixed;inset:0;z-index:2000;display:grid;place-items:center;width:100%;max-width:none;background:#142b36aa;overflow:auto}#gate .gate-card{width:min(100%,420px);box-sizing:border-box}.gate-card .gate-cancel{background:#e8eef0;color:#233c34;margin-top:8px}
 
-/* Match the light dashboard without changing authentication behavior. */
-body.locked{background:#e9eef3}
-#gate:not([hidden]){background:#22384f88;backdrop-filter:blur(6px)}
-#gate .gate-card { background:#e9eef3; color:#233247; border:1px solid #f5f8fc; border-radius:26px; box-shadow:10px 10px 26px #879aaf88,-5px -5px 16px #ffffff80; }
-.gate-brand { color:#006d40; }
-.gate-card h1 { color:#233247; }
-.gate-card p,.gate-card small { color:#465b71; }
-.gate-card input { background:#dfe6ed; border:1px solid #bcc9d5; border-radius:13px; box-shadow:inset 4px 4px 8px #b5c2d080,inset -4px -4px 8px #ffffffc9; }
-.gate-card button { background:#007f49;border-radius:13px;box-shadow:3px 4px 9px #657d7552; }
-.gate-card button:hover:not(:disabled) { background:#006d40; }
-.gate-card .gate-cancel { color:#26384d; background:#e9eef3; border:1px solid #cbd5df; box-shadow:var(--control); }
-.gate-card .gate-cancel:hover { background:#f2f6fa; }
-.lock-control { background:#e9eef3;color:#006c40;border:1px solid #c5d3dd;border-radius:14px;box-shadow:var(--shadow);font-weight:650; }
-.lock-control:hover { background:#f2f6fa; }
+/* Reference-inspired authentication surfaces. */
+body.locked{background:#dfdfdd}
+#gate:not([hidden]){background:#4d514888;backdrop-filter:blur(6px)}
+#gate .gate-card { background:#dfdfdd;color:#282b25;border:1px solid #ededeb;border-radius:34px;box-shadow:12px 12px 26px #a0a29b85,-10px -10px 24px #ffffffb3,inset 1px 1px 3px #ffffffb3; }
+.gate-brand { color:#41483c; }
+.gate-card h1 { color:#242622; }
+.gate-card p,.gate-card small { color:#4d5049; }
+.gate-card input { background:#d5d6d3;border:1px solid #c5c6c2;border-radius:999px;box-shadow:inset 6px 6px 12px #a5a6a188,inset -6px -6px 12px #ffffffc0; }
+.gate-card button { background:#383c36;border-radius:999px;box-shadow:5px 6px 11px #a0a39b85; }
+.gate-card button:hover:not(:disabled) { background:#252923; }
+.gate-card .gate-cancel { color:#30332d;background:#dfdfdd;border:1px solid #cccdc8;box-shadow:var(--control); }
+.gate-card .gate-cancel:hover { background:#e7e7e5; }
+.lock-control { background:#dfdfdd;color:#343a31;border:1px solid #cccdc8;border-radius:999px;box-shadow:var(--shadow);font-weight:650; }
+.lock-control:hover { background:#e7e7e5; }
 @media(max-width:600px){ #gate .gate-card { padding:24px; } .lock-control { font-size:12px; bottom:10px;right:10px; } }
